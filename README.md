@@ -11,7 +11,17 @@ minimahub-site/
     └── hello.lua         # minimal template for your own scripts
 ```
 
+## Live
+
+| | |
+|---|---|
+| Site | https://darky-jpg.github.io/minimahub/ |
+| Repo | https://github.com/Darky-jpg/minimahub |
+| Loadstring | `loadstring(game:HttpGet("https://raw.githubusercontent.com/Darky-jpg/minimahub/main/scripts/MinimaHub.lua"))()` |
+
 ## 1. Publish it
+
+(Already done for `Darky-jpg/minimahub` — these are the steps to repeat or redo.)
 
 ```sh
 git init
@@ -45,8 +55,8 @@ In `index.html`, replace the two placeholders:
 
 | Where | Placeholder | Replace with |
 |---|---|---|
-| `<script>` block, `RAW_BASE` const | `YOUR_USERNAME/YOUR_REPO` | your repo path |
-| hero loadstring (`loadline`) | `YOUR_RAW_GITHUB_URL` | the full raw URL above |
+| `<script>` block, `RAW_BASE` const | `Darky-jpg/minimahub` | your repo path |
+| hero loadstring (`loadline`) | the raw MinimaHub.lua URL | the full raw URL |
 
 The "Copy loadstring" buttons and the "View source" link fill themselves in from
 `RAW_BASE`, so one edit updates the whole page.
