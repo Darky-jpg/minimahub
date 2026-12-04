@@ -7,7 +7,7 @@ A static site you can host on **GitHub Pages** that hands out a one-line
 minimahub-site/
 ├── index.html            # the site (landing page, copy buttons, docs)
 └── scripts/
-    ├── MinimaHub.lua     # the hub UI (client visuals, safe build)
+    ├── MinimaHub.lua     # the hub UI v1.2 (game tabs + client visuals, safe build)
     └── hello.lua         # minimal template for your own scripts
 ```
 
@@ -18,6 +18,7 @@ minimahub-site/
 | Site | https://darky-jpg.github.io/minimahub/ |
 | Repo | https://github.com/Darky-jpg/minimahub |
 | Loadstring | `loadstring(game:HttpGet("https://raw.githubusercontent.com/Darky-jpg/minimahub/main/scripts/MinimaHub.lua"))()` |
+| Version | v1.2 (from `MinimaHub_Merged_v1.2.lua`) |
 
 ## 1. Publish it
 
@@ -72,7 +73,8 @@ The "Copy loadstring" buttons and the "View source" link fill themselves in from
 
 - Scripts use standard Roblox APIs only, so they also run as a LocalScript in
   Studio for testing (`MinimaHub.lua` included).
-- The included hub is a client-visuals build: lighting presets, colour correction,
+- The included hub is v1.2: game tabs (Operation One, Murder Mystery 2, Prison Life,
+  SCP Retro Breach, Ghoul RE, Other Games), lighting presets, colour correction,
   player list and diagnostics. No combat automation, ESP, movement exploits or
   remote code loading.
 - GitHub Pages serves files over HTTPS; `raw.githubusercontent.com` does too, so
