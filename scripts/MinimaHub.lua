@@ -341,7 +341,7 @@ end
 
 local function showHome()
     clearPage("Home")
-    addText("MinimaHub is loaded. Choose a section from the left.", COLORS.muted, 44)
+    addText("MinimaHub v1.2 is loaded. Choose a section from the left.", COLORS.muted, 44)
     addText("Merged from the supplied source: safe interface and local visual settings only.", COLORS.muted, 48)
     addText("Place ID: " .. tostring(game.PlaceId))
     addText("Experience: " .. tostring(game.Name))
@@ -376,6 +376,29 @@ local function showVisuals()
     addText("Excluded from this merge: player ESP/markers, aim and trigger systems, kill automation, wallbang, bypasses, speed/fly/noclip exploits, and remote script loaders.", COLORS.muted, 70)
 end
 
+local function showPrisonLife()
+    clearPage("Prison Life")
+    addText("Verified source game: Prison Life", COLORS.text, 30)
+    addText("The supplied script identifies its main window as “ludowig.cc | Prison Life”. No other game-specific script module was clearly identified in that source.", COLORS.muted, 58)
+
+    local character = LocalPlayer.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local teamName = LocalPlayer.Team and LocalPlayer.Team.Name or "No team"
+    local equippedTool = character and character:FindFirstChildOfClass("Tool")
+    local stateName = "Unavailable"
+    if humanoid then
+        local ok, state = pcall(function() return humanoid:GetState() end)
+        if ok and state then stateName = state.Name end
+    end
+    addText("Your team: " .. teamName)
+    addText("Health: " .. (humanoid and (math.floor(humanoid.Health) .. " / " .. math.floor(humanoid.MaxHealth)) or "Character unavailable"))
+    addText("Equipped tool: " .. (equippedTool and equippedTool.Name or "None"))
+    addText("Character state: " .. stateName)
+
+    makeButton("Refresh Prison Life info", showPrisonLife)
+    addText("Combat cheats, remote-event abuse, player targeting, wallbang, bypasses, and movement exploits were not ported. This tab contains local status information only.", COLORS.muted, 78)
+end
+
 local function showPlayerInfo()
     clearPage("Player & Server Info")
     addText("Player list (reopen this tab to refresh):", COLORS.muted, 36)
@@ -399,16 +422,53 @@ local function showDiagnostics()
     addText("Remote source loading: disabled")
 end
 
-local pages = {"Home", "Client Visuals", "Player Info", "Diagnostics"}
+local gamePages = {
+    "Operation One",
+    "Murder Mystery 2",
+    "Prison Life",
+    "SCP Retro Breach",
+    "Ghoul RE",
+    "Other Games",
+}
+
+local gameDescriptions = {
+    ["Operation One"] = "Operation One game section. This tab is restored from the original MinimaHub navigation.",
+    ["Murder Mystery 2"] = "Murder Mystery 2 game section. This tab is restored from the original MinimaHub navigation.",
+    ["SCP Retro Breach"] = "SCP Retro Breach game section. This tab is restored from the original MinimaHub navigation.",
+    ["Ghoul RE"] = "Ghoul RE game section. This tab is restored from the original MinimaHub navigation.",
+    ["Other Games"] = "Additional game-specific sections can be added here when their source modules are identified.",
+}
+
+local function showGamePage(name)
+    clearPage(name)
+    addText(gameDescriptions[name] or (name .. " game section."), COLORS.muted, 58)
+    addText("Current experience: " .. tostring(game.Name), COLORS.text, 34)
+    addText("Current Place ID: " .. tostring(game.PlaceId), COLORS.text, 34)
+    addText("This tab is a navigation section. Its game-specific feature module has not yet been connected.", COLORS.muted, 58)
+    makeButton("Refresh game information", function() showGamePage(name) end)
+end
+
+local pages = {"Home"}
+for _, name in ipairs(gamePages) do
+    table.insert(pages, name)
+end
+table.insert(pages, "Client Visuals")
+table.insert(pages, "Player Info")
+table.insert(pages, "Diagnostics")
+
 local function openTab(name)
     if name == "Home" then
         showHome()
+    elseif name == "Prison Life" then
+        showPrisonLife()
     elseif name == "Client Visuals" then
         showVisuals()
     elseif name == "Player Info" then
         showPlayerInfo()
     elseif name == "Diagnostics" then
         showDiagnostics()
+    else
+        showGamePage(name)
     end
 end
 
