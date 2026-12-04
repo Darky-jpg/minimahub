@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MinimaHub — Roblox Lua Script Hub</title>
+<meta name="description" content="MinimaHub: a safe client-visuals UI for Roblox, loaded with a single loadstring. Copy the loadstring, read the source, done." />
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #191c25;
+    --panel-2: #202430;
+    --line: #363b4a;
+    --text: #eef0f8;
+    --muted: #9da3b4;
+    --accent: #7760ff;
+    --accent-soft: #2a2450;
+    --ok: #4ade80;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(119,96,255,.22), transparent 60%),
+      radial-gradient(700px 400px at 0% 0%, rgba(74,222,128,.07), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--text); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(15,17,23,.78);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; gap: 22px; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .02em; text-decoration: none; }
+  .logo {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #b9a8ff);
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 900; color: #14101f;
+  }
+  .nav nav { display: flex; gap: 18px; margin-left: auto; font-size: 14px; }
+  .nav nav a { color: var(--muted); text-decoration: none; }
+  .nav nav a:hover { color: var(--text); }
+  @media (max-width: 620px) { .nav nav { display: none; } }
+
+  .hero { padding: 76px 0 34px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 999px; padding: 5px 12px;
+    font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.05; letter-spacing: -.03em; margin: 20px 0 14px; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { color: var(--muted); font-size: clamp(15px, 2vw, 18px); max-width: 60ch; margin: 0 0 26px; }
+
+  .cmd {
+    display: flex; align-items: stretch; gap: 10px;
+    background: #0b0d13; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 14px 14px 18px; font-family: var(--mono); font-size: 13.5px;
+    overflow-x: auto;
+  }
+  .cmd code { white-space: nowrap; color: #cfd4e6; flex: 1; align-self: center; }
+  .cmd .tok-fn { color: #c4b5fd; }
+  .cmd .tok-str { color: #86efac; }
+  .cmd .tok-url { color: #fca5a5; }
+  .cmd .tok-call { color: #fcd34d; }
+  .copy {
+    flex: 0 0 auto; align-self: center;
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+    font: 600 13px var(--sans); padding: 9px 16px; cursor: pointer; transition: .15s;
+  }
+  .copy:hover { filter: brightness(1.12); }
+  .copy.done { background: #1f6b42; }
+
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 11px 18px; border-radius: 10px; text-decoration: none;
+    font-weight: 600; font-size: 14px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); transition: .15s;
+  }
+  .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); }
+
+  .note {
+    margin-top: 16px; font-size: 13px; color: var(--muted);
+    border-left: 2px solid var(--line); padding-left: 12px;
+  }
+  .note b { color: var(--text); font-weight: 600; }
+
+  section { padding: 54px 0; }
+  h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .ico { font-size: 20px; margin-bottom: 10px; display: block; }
+
+  .steps { counter-reset: s; display: grid; gap: 14px; }
+  .step { display: flex; gap: 16px; align-items: flex-start; }
+  .step::before {
+    counter-increment: s; content: counter(s);
+    flex: 0 0 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent-soft); color: #c4b5fd; font-weight: 700; font-size: 14px;
+    border: 1px solid #3d3470;
+  }
+  .step h3 { margin: 2px 0 4px; font-size: 15px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .scripts { display: grid; gap: 12px; }
+  .row {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+  }
+  .row .meta { flex: 1 1 300px; min-width: 220px; }
+  .row .name { font-weight: 700; font-family: var(--mono); font-size: 14px; }
+  .row .desc { color: var(--muted); font-size: 13.5px; }
+  .tag {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    border: 1px solid #2c4a37; color: var(--ok); background: #12251a;
+    border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: 2px;
+  }
+  .row .actions { display: flex; gap: 8px; }
+  .mini {
+    font: 600 12.5px var(--sans); padding: 8px 13px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text); text-decoration: none;
+  }
+  .mini:hover { border-color: var(--accent); }
+  .mini.done { border-color: #2c6b45; color: var(--ok); }
+
+  .codebox { background: #0b0d13; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .codebox .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+  .codebox .bar span.d { width: 9px; height: 9px; border-radius: 50%; background: #2c3140; }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px; color: #cfd4e6; }
+  .k { color: #c4b5fd; } .s { color: #86efac; } .c { color: #6b7280; font-style: italic; } .n { color: #fcd34d; }
+
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+    background: #141822; border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 18px; font-size: 13.5px; opacity: 0; pointer-events: none;
+    transition: .22s; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="logo">M</span> MinimaHub</a>
+    <nav>
+      <a href="#load">Loadstring</a>
+      <a href="#how">How to use</a>
+      <a href="#scripts">Scripts</a>
+      <a href="#add">Add your own</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="pill"><span class="dot"></span> Live · v1.0 · Lua / Luau</span>
+    <h1>One <em>loadstring</em>.<br />Every script you need.</h1>
+    <p class="lede">
+      MinimaHub is a single-file Roblox Lua hub. Drop one line into your executor and the full
+      in-game menu loads straight from GitHub — no installs, no downloads, no updater.
+    </p>
+
+    <div class="cmd" id="load">
+      <code id="loadline"><span class="tok-fn">loadstring</span>(<span class="tok-call">game</span>:<span class="tok-fn">HttpGet</span>(<span class="tok-str">"<span class="tok-url" id="rawurl">https://raw.githubusercontent.com/Darky-jpg/minimahub/main/scripts/MinimaHub.lua</span>"</span>))()</code>
+      <button class="copy" data-copy="loadline" id="copyMain">Copy</button>
+    </div>
+
+    <div class="cta">
+      <a class="btn primary" href="#scripts">Browse scripts</a>
+      <a class="btn" href="#add">Host your own →</a>
+    </div>
+
+    <p class="note">
+      <b>Live now:</b> scripts are served raw from
+      <a href="https://github.com/Darky-jpg/minimahub" target="_blank" rel="noopener"><code style="font-family:var(--mono);font-size:12.5px">Darky-jpg/minimahub</code></a>
+      — edit a file there and the next load picks it up. See <a href="#add">Host your own</a> for the raw-URL rules.
+    </p>
+  </div>
+
+  <section class="wrap">
+    <h2>What it is</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="ico">⚡</span>
+        <h3>Single loadstring</h3>
+        <p>One line, always the latest version. Edit the file on GitHub and everyone gets it on the next load.</p>
+      </div>
+      <div class="card">
+        <span class="ico">🎨</span>
+        <h3>Client visuals</h3>
+        <p>Lighting presets, colour correction, contrast, saturation and brightness — local to your client.</p>
+      </div>
+      <div class="card">
+        <span class="ico">🛡️</span>
+        <h3>Nothing sketchy</h3>
+        <p>No aimbot, ESP, teleports or remote execution. Just a UI, a few safe toggles, and a clean unload.</p>
+      </div>
+      <div class="card">
+        <span class="ico">📦</span>
+        <h3>Plain Luau</h3>
+        <p>Standard Roblox APIs only, so it also works as a LocalScript in Studio for testing.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="how">
+    <h2>How to use</h2>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>Copy the loadstring</h3>
+          <p>Use the Copy button at the top of the page.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Join any Roblox experience</h3>
+          <p>Paste the line into your executor's script box and press Execute. The menu appears centred on screen.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Pick a tab</h3>
+          <p><b>Home</b> for session info, <b>Client Visuals</b> for looks, <b>Player Info</b> for the player list, <b>Diagnostics</b> for place and job IDs.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Close cleanly</h3>
+          <p>The × restores the original lighting and removes the UI and colour-correction effect.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="scripts">
+    <h2>Scripts</h2>
+    <div class="scripts">
+
+      <div class="row">
+        <div class="meta">
+          <div class="name">MinimaHub.lua <span class="tag">safe</span></div>
+          <div class="desc">The full hub UI: lighting presets, colour correction, player list, diagnostics.</div>
+        </div>
+        <div class="actions">
+          <button class="mini" data-copy="s1">Copy loadstring</button>
+          <a class="mini" id="view1" href="scripts/MinimaHub.lua" target="_blank" rel="noopener">View source</a>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="meta">
+          <div class="name">hello.lua <span class="tag">example</span></div>
+          <div class="desc">Minimal template — shows the pattern for adding your own script to the hub.</div>
+        </div>
+        <div class="actions">
+          <button class="mini" data-copy="s2">Copy loadstring</button>
+          <a class="mini" href="scripts/hello.lua" target="_blank" rel="noopener">View source</a>
+        </div>
+      </div>
+
+    </div>
+    <pre hidden id="s1">loadstring(game:HttpGet("https://raw.githubusercontent.com/Darky-jpg/minimahub/main/scripts/MinimaHub.lua"))()</pre>
+    <pre hidden id="s2">loadstring(game:HttpGet("https://raw.githubusercontent.com/Darky-jpg/minimahub/main/scripts/hello.lua"))()</pre>
+  </section>
+
+  <section class="wrap" id="add">
+    <h2>Host your own</h2>
+    <p class="lede" style="margin-bottom:20px">
+      This page is already a GitHub Pages site. Push it, enable Pages, then swap the placeholder
+      for your repo's raw URL.
+    </p>
+
+    <div class="codebox" style="margin-bottom:18px">
+      <div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span> terminal</div>
+      <pre><span class="c"># 1. from this folder</span>
+git init
+git add .
+git commit -m <span class="s">"MinimaHub site"</span>
+git branch -M main
+git remote add origin https://github.com/<span class="n">Darky-jpg</span>/<span class="n">minimahub</span>.git
+git push -u origin main
+
+<span class="c"># 2. repo → Settings → Pages → Source: Deploy from a branch</span>
+<span class="c">#    Branch: main · Folder: / (root) → Save</span></pre>
+    </div>
+
+    <div class="codebox">
+      <div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span> the one line you change</div>
+      <pre><span class="c">-- the pattern</span>
+loadstring(game:HttpGet(<span class="s">"https://raw.githubusercontent.com/</span><span class="n">USER</span><span class="s">/</span><span class="n">REPO</span><span class="s">/main/scripts/MinimaHub.lua"</span>))()
+
+<span class="c">-- the github.com/…/blob/… page returns HTML, not Lua</span>
+<span class="c">-- raw.githubusercontent.com/…/main/… returns the script itself</span></pre>
+    </div>
+
+    <p class="note" style="margin-top:20px">
+      <b>Raw vs page:</b> <code>github.com/…/blob/…</code> returns HTML. The loadstring needs
+      <code>raw.githubusercontent.com/…</code> (or a <code>?raw=1</code> link), otherwise Luau gets a web page instead of code.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>MinimaHub · client-visuals build · no combat automation, no ESP, no bypasses.</span>
+    <span>Not affiliated with Roblox Corporation.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+  // Where this site's scripts will live once hosted. Replace with your own repo.
+  const RAW_BASE = "https://raw.githubusercontent.com/Darky-jpg/minimahub/main/scripts/";
+
+  const $ = (id) => document.getElementById(id);
+  const toast = (msg) => {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove("show"), 1800);
+  };
+
+  // Wire the script rows to the real raw URLs.
+  const files = { s1: "MinimaHub.lua", s2: "hello.lua" };
+  for (const [id, file] of Object.entries(files)) {
+    $(id).textContent = `loadstring(game:HttpGet("${RAW_BASE}${file}"))()`;
+  }
+
+  // Show the placeholder in the hero exactly as it is in the code.
+  const placeholder = RAW_BASE + "MinimaHub.lua";
+  const heroLine = `loadstring(game:HttpGet("${placeholder}"))()`;
+  $("loadline").innerHTML =
+    '<span class="tok-fn">loadstring</span>(<span class="tok-call">game</span>:' +
+    '<span class="tok-fn">HttpGet</span>(<span class="tok-str">"' +
+    '<span class="tok-url" id="rawurl">' + placeholder + '</span>"</span>))()';
+  $("view1").href = RAW_BASE + "MinimaHub.lua";
+
+  async function copy(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("done");
+      setTimeout(() => { btn.textContent = old; btn.classList.remove("done"); }, 1600);
+    }
+    toast("Copied to clipboard");
+  }
+
+  $("copyMain").addEventListener("click", (e) => copy(heroLine, e.currentTarget));
+
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = $(btn.dataset.copy);
+      copy(target.textContent.trim(), btn);
+    });
+  });
+
+  // Subtle reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) {
+        en.target.style.opacity = 1;
+        en.target.style.transform = "none";
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".card, .row, .step").forEach((el) => {
+    el.style.opacity = 0;
+    el.style.transform = "translateY(10px)";
+    el.style.transition = "opacity .45s ease, transform .45s ease";
+    io.observe(el);
+  });
+</script>
+</body>
+</html>
